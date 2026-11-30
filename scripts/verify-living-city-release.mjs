@@ -10,7 +10,7 @@ const fail = (message) => {
   console.error(`FAIL: ${message}`);
 };
 const requiredPages = [
-  "world.html", "play.html", "hub.html", "graphics.html",
+  "index.html", "world.html", "play.html", "hub.html", "graphics.html",
   "builder.html", "projectforge.html", "workbench.html",
   "forge.html", "engineering.html", "specialists.html",
   "identity.html", "cloud.html"
