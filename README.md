@@ -6,7 +6,7 @@ Canonical deployment repository for the browser-native TGG World Living City app
 
 **GitHub Pages must only publish the complete release, never the reduced FreeBuff preview bundle.** The preview intentionally omits licensed character models, world packs, most texture maps and the HDR sky set to fit its 10 MiB limit. The complete release described by the preview is approximately 65.5 MB.
 
-The Pages workflow is deliberately fail-closed. It requires the complete application entry pages, a successful production build, and `living-city.release.json` describing the full asset inventory and the license manifest. Do not fabricate that manifest or lower the asset thresholds to make CI pass.
+The Pages workflow is fail-closed. It requires all application entry pages, a successful reproducible production build, and a full asset inventory with a verifiable license manifest. Reduced previews and placeholder asset records cannot pass the gate.
 
 ## Required application pages
 
@@ -16,28 +16,27 @@ The Pages workflow is deliberately fail-closed. It requires the complete applica
 - `forge.html`, `engineering.html`, `specialists.html`
 - `identity.html`, `cloud.html`
 
-## Full-release asset contract
+## Full-release asset inventory
 
-Add `living-city.release.json` at the repository root when importing the real full build. It must contain:
+Add `living-city.release.json` at the repository root when importing the real full build:
 
 ```json
 {
   "schemaVersion": 1,
   "releaseProfile": "full",
-  "assetInventory": {
-    "totalBytes": 65500000,
-    "licensedCharacterModels": 1,
-    "worldPacks": 1,
-    "textureMaps": 1,
-    "hdrSkySets": 1
-  },
-  "licenseManifest": "path/to/real-license-manifest.json"
+  "licenseManifest": "licenses/assets.json",
+  "files": [
+    { "path": "public/assets/character.glb", "kind": "character-model", "bytes": 13000000 },
+    { "path": "public/assets/world-pack.bin", "kind": "world-pack", "bytes": 40000000 },
+    { "path": "public/assets/material.png", "kind": "texture-map", "bytes": 1000000 },
+    { "path": "public/assets/sky.hdr", "kind": "hdr-sky", "bytes": 1000000 }
+  ]
 }
 ```
 
-The numbers above illustrate the shape only. Replace them with measured inventory counts and bytes from the actual imported files. The verifier requires at least 60,000,000 declared bytes, nonzero counts for all four required asset families, and an existing license manifest. It also checks that every listed asset file exists and that the measured total is not smaller than the declared total.
+Those paths and sizes are illustrative only, not claims about files already present. Replace them with the exact imported file paths and measured byte counts. The verifier measures the files, requires at least 60,000,000 bytes, requires all four asset families, and checks that each listed character model has source/license/evidence in the JSON license manifest. Never fabricate the inventory or license evidence.
 
-The license manifest must record the actual source/license for each licensed asset. Never claim an asset is licensed without evidence.
+The license manifest must have an `assets` array. Each licensed character model record must include `path`, `source`, `license`, and `evidence`.
 
 ## Local verification
 
@@ -47,7 +46,7 @@ npm run build
 node scripts/verify-living-city-release.mjs --dist dist
 ```
 
-If the source package does not include a lockfile, use `npm install` locally to create one, review it, and commit it; CI uses `npm ci`.
+CI requires a committed `package-lock.json` and uses `npm ci`.
 
 ## Deployment
 
@@ -55,7 +54,7 @@ A successful push to `main` runs the Pages workflow and publishes `dist/` to:
 
 https://tggm803sc.github.io/tggm-living-city/
 
-The workflow does not deploy a reduced preview or substitute placeholder assets. Until the complete source and asset package are imported, the release gate is expected to fail and Pages must remain unpublished.
+Until the complete source and asset package are imported, the release gate intentionally fails and Pages remains unpublished.
 
 ## Product boundaries
 
