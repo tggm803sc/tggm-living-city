@@ -21,6 +21,19 @@ for (const file of requiredPages) {
   if (!fs.existsSync(path.join(dist, file))) fail(`missing built entry page: dist/${file}`);
 }
 
+function directoryBytes(directory) {
+  if (!fs.existsSync(directory)) return 0;
+  let total = 0;
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const entryPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) total += directoryBytes(entryPath);
+    else if (entry.isFile()) total += fs.statSync(entryPath).size;
+  }
+  return total;
+}
+const builtBytes = directoryBytes(dist);
+if (builtBytes < 60_000_000) fail(`built dist/ output is only ${builtBytes} bytes; full visual asset package is not present in the deployable build`);
+
 const packagePath = path.join(root, "package.json");
 if (!fs.existsSync(packagePath)) {
   fail("package.json is missing");
