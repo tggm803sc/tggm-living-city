@@ -45,6 +45,7 @@ async function checkRoute(route, viewport) {
     navigationError,
     durationMs: Date.now() - started
   };
+  result.ok = !navigationError && status !== null && status >= 200 && status < 400 && Boolean(bodyText) && pageErrors.length === 0 && failedRequests.length === 0;
   results.push(result);
   if (navigationError) failures.push(route + " navigation: " + navigationError);
   if (status === null || status < 200 || status >= 400) failures.push(route + " HTTP status: " + status);
@@ -68,7 +69,7 @@ const report = {
   completedAt: new Date().toISOString(),
   routeCount: routes.length,
   checks: results.length,
-  passed: results.length - failures.length,
+  passed: results.filter(result => result.ok).length,
   failed: failures.length,
   failures,
   results
