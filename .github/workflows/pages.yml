@@ -34,6 +34,9 @@ jobs:
           unzip -q /tmp/tgg-world-source.zip -d /tmp/tgg-world-source
           cp -a /tmp/tgg-world-source/. .
 
+      - name: Apply TGG first-party product overlay
+        run: node .github/scripts/apply-tgg-product-overlay.mjs
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
@@ -52,6 +55,9 @@ jobs:
 
       - name: Build production site
         run: npm run build
+
+      - name: Verify TGG first-party product and attribution pages
+        run: node .github/scripts/verify-tgg-product-overlay.mjs
 
       - name: Verify full release inventory and licensing evidence
         run: node scripts/verify-living-city-release.mjs --dist dist
