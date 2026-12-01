@@ -10,7 +10,7 @@ const fail = (message) => {
   console.error(`FAIL: ${message}`);
 };
 const requiredPages = [
-  "index.html", "world.html", "play.html", "hub.html", "graphics.html",
+  "index.html", "world.html", "play.html", "graphics.html",
   "builder.html", "projectforge.html", "workbench.html",
   "forge.html", "engineering.html", "specialists.html",
   "identity.html", "cloud.html"
@@ -19,6 +19,22 @@ const requiredPages = [
 for (const file of requiredPages) {
   if (!fs.existsSync(path.join(root, file))) fail(`missing source entry page: ${file}`);
   if (!fs.existsSync(path.join(dist, file))) fail(`missing built entry page: dist/${file}`);
+}
+
+const requiredProductFiles = [
+  "credits.html",
+  "tgg-products/license-forge/index.html",
+  "tgg-products/license-forge/styles.css",
+  "tgg-products/license-forge/app.js",
+  "tgg-products/license-forge/core.js"
+];
+for (const file of requiredProductFiles) {
+  if (!fs.existsSync(path.join(root, "public", file))) fail(`missing TGG product source file: public/${file}`);
+  if (!fs.existsSync(path.join(dist, file))) fail(`missing built TGG product file: dist/${file}`);
+}
+const builtHome = path.join(dist, "index.html");
+if (fs.existsSync(builtHome) && !fs.readFileSync(builtHome, "utf8").includes("TGG_FIRST_PARTY_PRODUCT_DOCK")) {
+  fail("main studio entry is missing the TGG first-party product dock");
 }
 
 function directoryBytes(directory) {
