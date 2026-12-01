@@ -1,0 +1,4 @@
+877ee4b566b9a6307d834c5a3bdb9ffb0a6f9b8ae4cb1aa82213557f1f57d9a7  src/world/game/session.js
+3ea1137e7276f2e029aed4ec6c72209a8c117fd5cc3971b0defc958585903b28  tools/tgg-browser/src/agent.mjs
+a3e8763e002bdb1121b8d09c1ee075d4efe071f2092757d063fbcf15fe70ed13  tools/tgg-browser/bootstrap.mjs
+f1ece063033e72960e41e8bbeee38bf548b632bc159e0ef6bad547bd36f7a7b5  test/builder-production-api.test.js
