@@ -19,6 +19,6 @@ if (!source.includes(marker)) {
     <a href="./credits.html">Product credits</a>
   </nav>
   `;
-  fs.writeFileSync(indexPath, source.replace('</body>', dock + '\\n</body>'));
+  fs.writeFileSync(indexPath, source.replace('</body>', dock + '\n</body>'));
 }
 console.log('TGG first-party product dock applied to index.html.');
