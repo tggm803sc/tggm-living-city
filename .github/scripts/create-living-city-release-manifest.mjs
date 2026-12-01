@@ -57,7 +57,7 @@ for (const kind of ['character-model', 'world-pack', 'texture-map', 'hdr-sky']) 
 }
 
 fs.mkdirSync('licenses', { recursive: true });
-fs.writeFileSync('licenses/assets.json', `${JSON.stringify({ schemaVersion: 1, assets: licenseRecords }, null, 2)}\\n`);
+fs.writeFileSync('licenses/assets.json', `${JSON.stringify({ schemaVersion: 1, assets: licenseRecords }, null, 2)}\n`);
 fs.writeFileSync('living-city.release.json', `${JSON.stringify({
   schemaVersion: 1,
   releaseProfile: 'full',
@@ -65,5 +65,5 @@ fs.writeFileSync('living-city.release.json', `${JSON.stringify({
   sourceArchiveSha256: '91d2cec281108fa6c4f6144faaaa1ad1a973005dc07c408e4901157d30632b37',
   licenseManifest: 'licenses/assets.json',
   files,
-}, null, 2)}\\n`);
+}, null, 2)}\n`);
 console.log(`Generated full asset manifest: ${files.length} files, ${totalBytes.toLocaleString()} bytes; ${characterFiles.length} character models have source/license evidence.`);
