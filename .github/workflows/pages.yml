@@ -3,6 +3,8 @@ name: Living City Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -18,33 +20,57 @@ jobs:
   build-and-verify:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source
+      - name: Check out deployment configuration
         uses: actions/checkout@v4
+
+      - name: Download pinned full source snapshot
+        env:
+          SOURCE_URL: https://github.com/tggm803sc/tggm/releases/download/tgg-world-source-f1ee213/tgg-world-source-f1ee213.zip
+          SOURCE_SHA256: 91d2cec281108fa6c4f6144faaaa1ad1a973005dc07c408e4901157d30632b37
+        run: |
+          curl --fail --location --retry 3 --retry-all-errors "$SOURCE_URL" --output /tmp/tgg-world-source.zip
+          echo "$SOURCE_SHA256  /tmp/tgg-world-source.zip" | sha256sum --check
+          mkdir -p /tmp/tgg-world-source
+          unzip -q /tmp/tgg-world-source.zip -d /tmp/tgg-world-source
+          cp -a /tmp/tgg-world-source/. .
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            echo "::error::package-lock.json is required for reproducible deployment"
-            exit 1
-          fi
+          cache-dependency-path: package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Generate measured full asset and license manifests
+        run: node .github/scripts/create-living-city-release-manifest.mjs
+
+      - name: Run complete automated test suite
+        run: npm test
+
       - name: Build production site
         run: npm run build
-      - name: Verify complete application and licensed asset inventory
+
+      - name: Verify full release inventory and licensing evidence
         run: node scripts/verify-living-city-release.mjs --dist dist
+
+      - name: Verify every page, runtime asset and Pages path
+        run: node scripts/verify-pages-bundle.mjs
+
       - name: Configure Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
+
       - name: Upload verified site
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
