@@ -17,7 +17,7 @@ function walk(directory) {
       if (relative.startsWith('src/world/assets/characters/') && extension === '.glb') kind = 'character-model';
       else if (extension === '.hdr') kind = 'hdr-sky';
       else if (extension === '.glb' || extension === '.gltf') kind = 'world-pack';
-      else if (/\\.(png|jpe?g|webp|tif?f)$/i.test(extension) && (relative.includes('/textures/') || relative.startsWith('src/world/assets/2026/'))) kind = 'texture-map';
+      else if (['.png', '.jpg', '.jpeg', '.webp', '.tif', '.tiff'].includes(extension) && (relative.includes('/textures/') || relative.startsWith('src/world/assets/2026/'))) kind = 'texture-map';
       files.push({ path: relative, bytes: fs.statSync(absolute).size, kind });
     }
   }
