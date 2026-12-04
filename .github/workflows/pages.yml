@@ -25,8 +25,8 @@ jobs:
 
       - name: Download pinned full source snapshot
         env:
-          SOURCE_URL: https://github.com/tggm803sc/tggm/releases/download/tgg-living-city-source-24448-complete/tgg-world-source-24448-complete.zip
-          SOURCE_SHA256: ce6ec7e0922ed4fa4440d9619e00a638e3f9f91c11d3e04a594141a62d2a8e9a
+          SOURCE_URL: https://github.com/tggm803sc/tggm/releases/download/tgg-living-city-source-asset-census-fix/tgg-world-source-asset-census-fix.zip
+          SOURCE_SHA256: 4c78ffdd3d2135705534a4e35b4981e9f2dc21ddfd7a9718d1b53a2d45794702
         run: |
           curl --fail --location --retry 3 --retry-all-errors "$SOURCE_URL" --output /tmp/tgg-world-source.zip
           echo "$SOURCE_SHA256  /tmp/tgg-world-source.zip" | sha256sum --check
