@@ -1,0 +1,30 @@
+commit b37552967caea410dd81ac9f453c333c7a8369d5
+Author: Buffy <noreply@codebuff.com>
+Date:   Tue Dec 1 03:40:03 2026 +0000
+
+    Fix the Gate 9 dialogue deadlock and prove the mission, driving and API paths.
+    
+    start() cancels the open call, and the cancelled promise resolved null, which
+    openGate9Call read as "deferred": it tore the live game down after the new
+    scene had loaded, leaving a destroyed HUD reporting dialogueOpen. A cancelled
+    call is now ignored, and a regression task covers the switch, dialogue
+    completion, simulation ticks and vehicle entry in production.
+    
+    The full production suite passes 8/8 tasks and 31/31 steps.
+
+diff --git a/src/world/game/session.js b/src/world/game/session.js
+index 94b4399..3e50919 100644
+--- a/src/world/game/session.js
++++ b/src/world/game/session.js
+@@ -4650,6 +4650,11 @@ export function createSession({ container, hud, audio, save, displayProfile = 'a
+       speakerFor: speakerName,
+     });
+     if (destroyed || currentSceneId !== activeScene) return;
++    // A cancelled call is not an answer. `start()` cancels the open dialogue
++    // when the player switches missions (the #debug hook does this), and the
++    // pending promise then resolves null; treating that as "deferred" would
++    // tear the live game down after the new scene had already loaded.
++    if (choice == null) return;
+     const decided = decideGate9(save, choice);
+     if (!decided.ok) {
+       // Dismissed, or answered in another tab: never overwrite a decision.

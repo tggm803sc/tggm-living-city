@@ -1,0 +1,54 @@
+{
+  "project": "TGG World \u2014 Living City",
+  "origin": "FreeBuff cloud workspace",
+  "branch": "recovery/tgg-graphics-studio-1deb130",
+  "head": "13feb0e4543554ddb4314842d05f4ed68a4a647c",
+  "commits": [
+    {
+      "sha": "cd91ce3222f84ec37add5b7bc4e4d213611a01e5",
+      "author": "Buffy",
+      "date": "2026-12-01T01:13:08+00:00",
+      "subject": "Add the TGG browser automation engine and verify Living City in production.",
+      "tree": "b175ac486dfb853b3f0a6ad12156e77742e8d757"
+    },
+    {
+      "sha": "b37552967caea410dd81ac9f453c333c7a8369d5",
+      "author": "Buffy",
+      "date": "2026-12-01T03:40:03+00:00",
+      "subject": "Fix the Gate 9 dialogue deadlock and prove the mission, driving and API paths.",
+      "tree": "57bc6d0855bc4425b22968e6bedd6d422ae33024"
+    },
+    {
+      "sha": "fbbcb34b7074471cffe1b39a2d8e166b606e6477",
+      "author": "Buffy",
+      "date": "2026-12-01T03:57:44+00:00",
+      "subject": "Run a step's assertion after its action and check real route content.",
+      "tree": "81070e663f5c2c90c84b03c1f5f8cae6dce71c76"
+    },
+    {
+      "sha": "13feb0e4543554ddb4314842d05f4ed68a4a647c",
+      "author": "Buffy",
+      "date": "2026-12-01T04:56:47+00:00",
+      "subject": "Keep the texture-slot suite clean when the delivered package is absent.",
+      "tree": "34c8ee3aeba2664a35ab954241dc5c9357c32904"
+    }
+  ],
+  "bundle": {
+    "file": "tgg-HEAD.bundle",
+    "bytes": 43257382,
+    "sha256": "56edab15071f71257b7c0a3cee9ef4064e590046505284d2a1e5eb19c85d14dd",
+    "refs": "13feb0e4543554ddb4314842d05f4ed68a4a647c HEAD"
+  },
+  "gate9Fix": {
+    "file": "src/world/game/session.js",
+    "openGate9Call": 4642,
+    "guardLine": 4657,
+    "startCancelsDialogue": 4682,
+    "guard": "if (choice == null) return;"
+  },
+  "notTransferred": [
+    "complete git objects (42 MiB bundle exceeds the connector payload)",
+    "binary assets under public/assets",
+    "screenshots"
+  ]
+}

@@ -1,0 +1,35 @@
+name: Recovery record
+
+# Verifies the recovery artifacts on pull requests only. It never builds the
+# application, never touches Pages and never needs a credential.
+on:
+  pull_request:
+    paths:
+      - 'recovery/**'
+      - '.github/workflows/recovery-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify the recovery record
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Verify manifest, fix hunk and digests
+        run: node recovery/verify.mjs
+
+      - name: Confirm the history limitation is documented
+        run: |
+          set -euo pipefail
+          grep -q 'git bundle' recovery/README.md
+          grep -q '"notTransferred"' recovery/commits.json
+          echo "Import instructions and the transfer limitation are both present."
