@@ -3,27 +3,31 @@
 The Pages build downloads the current complete Living City source archive
 from the immutable GitHub Release in `tggm803sc/tggm`.
 
-- Release: https://github.com/tggm803sc/tggm/releases/tag/tgg-living-city-source-asset-census-fix
+- Release: https://github.com/tggm803sc/tggm/releases/tag/tgg-living-city-source-console-menu-2027
 - Current game source branch: `tgg-world/living-city-cameras`
-- Current game source commit: `e1f81a519a7ad776d1467579efe5af8cb49f0bc7`
-- Archive: `tgg-world-source-asset-census-fix.zip`
-- Archive size: 59,201,855 bytes
-- Asset ID: `833425155`
-- SHA-256: `4c78ffdd3d2135705534a4e35b4981e9f2dc21ddfd7a9718d1b53a2d45794702`
+- Current game source commit: `737e8a38723682b53b30357d5be4b7136df8ba79`
+- Archive: `tgg-world-source-console-menu-2027.zip`
+- Archive size: 59,204,359 bytes
+- Asset ID: `833480743`
+- SHA-256: `e26b7cb15c188f8cfcba36af0fe640c810063c215ba9242f9766166fa0912837`
 
-This combined archive overlays the reviewed current game code on the original
-complete production workspace and preserves its binary asset payload. It
-includes the eight-mode vehicle camera, current avatar/wardrobe pipeline,
-Story Universe revision 1.1, postgame story expansion, district/venue updates,
-and the corrected asset census test.
+This combined archive overlays the current reviewed game code on the original
+complete production workspace and preserves its full binary asset payload.
+It includes:
+- Eight-mode vehicle camera and current driving view controls.
+- Current avatar and wardrobe pipeline.
+- Story Universe revision 1.1 and postgame expansion.
+- District and venue updates.
+- 2027 console-style title screen with cinematic Meridian skyline, World
+  Services panel, and collapsible story/missions selector.
 
 The asset census treats committed counts as minimum floors, as documented:
 additional delivered assets are allowed, while the build must still ship at
-least every asset present in the source tree. The complete asset inventory and
+least every asset present in its source tree. The full asset inventory and
 license gates remain enabled.
 
-The Pages workflow verifies the archive SHA-256 before extraction, applies the
-TGG product overlay, installs locked dependencies, generates measured
+The Pages workflow verifies the archive SHA-256 before extraction, applies
+the TGG product overlay, installs locked dependencies, generates measured
 asset/license manifests, runs the complete automated test suite, builds
 production, and verifies the full asset inventory, licensing evidence and
 Pages bundle. Pull requests run verification but do not deploy. Only a
