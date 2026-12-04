@@ -1,6 +1,6 @@
 # Living City source snapshot pin
 
-The Pages build downloads the complete immutable source archive from
+The Pages build downloads the complete immutable GitHub Release asset from
 `tggm803sc/tggm`.
 
 - Release: https://github.com/tggm803sc/tggm/releases/tag/tgg-world-source-f1ee213
@@ -10,22 +10,22 @@ The Pages build downloads the complete immutable source archive from
 - Asset ID: `819139626`
 - SHA-256: `91d2cec281108fa6c4f6144faaaa1ad1a973005dc07c408e4901157d30632b37`
 
-This is the original full source snapshot asset, now published (not draft).
-It was generated from the pinned source commit and contains the full asset
-package required by the Living City release contract. A separate smaller
-Git-archive export was tested but intentionally is not used because it does
-not meet the full asset inventory threshold.
+This is the full FreeBuff workspace source snapshot, not the smaller
+Git-tracked-only archive. The release is published (not draft) and contains
+the complete application source, tests, documentation and world assets.
 
-The deployment workflow verifies the archive checksum before extraction,
-then applies the TGG product overlay, installs locked dependencies, generates
-measured asset/license manifests, runs the complete test suite, builds
-production, and verifies the full asset inventory, licensing evidence and
-Pages bundle. Pull requests run verification but do not deploy. Only a
-successful push to `main` or explicit workflow dispatch can publish.
+The Pages workflow verifies the archive SHA-256 before extraction, applies the
+TGG product overlay, installs the locked dependencies, generates measured
+asset/license manifests, runs the complete test suite, builds production,
+and verifies the full asset inventory, licensing evidence and Pages bundle.
+Pull requests run verification but do not deploy. Only a successful push to
+`main` or explicit workflow dispatch can publish.
 
-The inventory generator measures actual file sizes and requires source,
-license and evidence for every character GLB. The Cesium Man attribution
-requirement remains a release-credit obligation.
+The release manifest must measure the actual source asset bytes. The
+60,000,000-byte minimum is retained; do not lower it to make an incomplete
+source package pass. Every character GLB requires source/license/evidence,
+and the Cesium Man attribution requirement remains a release-credit obligation.
 
-To update the source, publish a new immutable full snapshot, then update the
-release URL and checksum here and in the workflow.
+To update the source, publish a new immutable release asset from a reviewed
+full-workspace export, then update both the URL and checksum here and in the
+workflow.
