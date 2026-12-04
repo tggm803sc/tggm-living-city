@@ -1,30 +1,29 @@
 # Living City source snapshot pin
 
-The Pages build downloads the complete immutable Living City source archive
-from the GitHub Release in `tggm803sc/tggm`.
+The Pages build downloads the current complete Living City source archive
+from the immutable GitHub Release in `tggm803sc/tggm`.
 
-- Release: https://github.com/tggm803sc/tggm/releases/tag/tgg-living-city-source-24448-complete
+- Release: https://github.com/tggm803sc/tggm/releases/tag/tgg-living-city-source-asset-census-fix
 - Current game source branch: `tgg-world/living-city-cameras`
-- Current game source commit: `24448fff0f442006dcda121c67c2b38f1ba23b85`
-- Archive: `tgg-world-source-24448-complete.zip`
-- Archive size: 59,201,768 bytes
-- Asset ID: `833364300`
-- SHA-256: `ce6ec7e0922ed4fa4440d9619e00a638e3f9f91c11d3e04a594141a62d2a8e9a`
+- Current game source commit: `e1f81a519a7ad776d1467579efe5af8cb49f0bc7`
+- Archive: `tgg-world-source-asset-census-fix.zip`
+- Archive size: 59,201,855 bytes
+- Asset ID: `833425155`
+- SHA-256: `4c78ffdd3d2135705534a4e35b4981e9f2dc21ddfd7a9718d1b53a2d45794702`
 
-This combined archive overlays the current reviewed game code on the original
-complete production workspace and preserves its verified binary asset
-payload. The 59 tracked paths under the two asset roots have identical Git
-blob hashes between the snapshots, so the source overlay does not replace
-those production models or textures with smaller copies.
+This combined archive overlays the reviewed current game code on the original
+complete production workspace and preserves its binary asset payload. It
+includes the eight-mode vehicle camera, current avatar/wardrobe pipeline,
+Story Universe revision 1.1, postgame story expansion, district/venue updates,
+and the corrected asset census test.
 
-Included code upgrades:
-- Eight-mode driving camera.
-- Current character/avatar appearance and wardrobe pipeline.
-- Story Universe revision 1.1 and postgame story expansion.
-- Current district and venue content.
+The asset census treats committed counts as minimum floors, as documented:
+additional delivered assets are allowed, while the build must still ship at
+least every asset present in the source tree. The complete asset inventory and
+license gates remain enabled.
 
-The Pages workflow verifies the archive SHA-256 before extraction, applies
-the TGG product overlay, installs locked dependencies, generates measured
+The Pages workflow verifies the archive SHA-256 before extraction, applies the
+TGG product overlay, installs locked dependencies, generates measured
 asset/license manifests, runs the complete automated test suite, builds
 production, and verifies the full asset inventory, licensing evidence and
 Pages bundle. Pull requests run verification but do not deploy. Only a
