@@ -25,8 +25,8 @@ jobs:
 
       - name: Download pinned full source snapshot
         env:
-          SOURCE_URL: https://github.com/tggm803sc/tggm/releases/download/tgg-living-city-source-cinematic-intro-2027/tgg-world-source-cinematic-intro-2027.zip
-          SOURCE_SHA256: 2a3283930c1392c625fb23525f2131292de3ec2fff4fea65ba606363e5a0a490
+          SOURCE_URL: https://github.com/tggm803sc/tggm/releases/download/tgg-living-city-source-avatar-fix-2027/tgg-world-source-avatar-fix-2027.zip
+          SOURCE_SHA256: 981f478d22ba42856a1ca69b1f720d3d7401edc29e087ab47737988a648209db
         run: |
           curl --fail --location --retry 3 --retry-all-errors "$SOURCE_URL" --output /tmp/tgg-world-source.zip
           echo "$SOURCE_SHA256  /tmp/tgg-world-source.zip" | sha256sum --check
