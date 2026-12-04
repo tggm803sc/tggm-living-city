@@ -1,32 +1,21 @@
 # Living City source snapshot pin
 
-The Pages build downloads the current complete Living City source archive
-from the immutable GitHub Release in `tggm803sc/tggm`.
+The Pages build downloads the complete Living City source archive from the
+immutable GitHub Release in `tggm803sc/tggm`.
 
-- Release: https://github.com/tggm803sc/tggm/releases/tag/tgg-living-city-source-cinematic-intro-2027
+- Release: https://github.com/tggm803sc/tggm/releases/tag/tgg-living-city-source-avatar-fix-2027
 - Current game source branch: `tgg-world/living-city-cameras`
-- Current game source commit: `51676b6f3e04db4ebef711b21995d07ba64c80cf`
-- Archive: `tgg-world-source-cinematic-intro-2027.zip`
-- Archive size: 59,207,210 bytes
-- Asset ID: `833539057`
-- SHA-256: `2a3283930c1392c625fb23525f2131292de3ec2fff4fea65ba606363e5a0a490`
+- Avatar-fix source commit represented by the release: `2cbbfbd36bdb70b0ee0ab01c32944467a9fbeafc`
+- Verified equivalent merged source commit: `4700fc596136425cb390c86b6f2b10973857212e`
+- Archive: `tgg-world-source-avatar-fix-2027.zip`
+- Archive size: 59,209,024 bytes
+- Asset ID: `833782197`
+- SHA-256: `981f478d22ba42856a1ca69b1f720d3d7401edc29e087ab47737988a648209db`
 
-This combined archive overlays the current reviewed game code on the original
-complete production workspace and preserves its full binary asset payload.
-It includes:
-- Eight-mode vehicle camera and current driving view controls.
-- Current avatar and wardrobe pipeline.
-- Story Universe revision 1.1 and postgame expansion.
-- District and venue updates.
-- 2027 console-style title screen with cinematic Meridian skyline, World
-  Services panel, and collapsible story/missions selector.
-- Skippable animated startup cinematic before the title menu or TV launch
-  screen, with reduced-motion support.
-
-The asset census treats committed counts as minimum floors, as documented:
-additional delivered assets are allowed, while the build must still ship at
-least every asset present in its source tree. The full asset inventory and
-license gates remain enabled.
+The release contains the complete production workspace and preserves the
+original binary asset payload and licensing evidence. The authored character
+loader and identity-library files in the release have the same Git blob hashes
+as the reviewed merged avatar-fix source commit.
 
 The Pages workflow verifies the archive SHA-256 before extraction, applies the
 TGG product overlay, installs locked dependencies, generates measured
