@@ -25,8 +25,8 @@ jobs:
 
       - name: Download pinned full source snapshot
         env:
-          SOURCE_URL: https://github.com/tggm803sc/tggm/releases/download/untagged-343ec42cecb61949dfb4/tgg-world-source-f1ee213.zip
-          SOURCE_SHA256: 91d2cec281108fa6c4f6144faaaa1ad1a973005dc07c408e4901157d30632b37
+          SOURCE_URL: https://github.com/tggm803sc/tggm/releases/download/tgg-living-city-source-f1ee213/tgg-world-source-f1ee213.zip
+          SOURCE_SHA256: 9e26743d540069be032d0d3cbae867d39c36d24d57e158ed7731b6be7a792542
         run: |
           curl --fail --location --retry 3 --retry-all-errors "$SOURCE_URL" --output /tmp/tgg-world-source.zip
           echo "$SOURCE_SHA256  /tmp/tgg-world-source.zip" | sha256sum --check
