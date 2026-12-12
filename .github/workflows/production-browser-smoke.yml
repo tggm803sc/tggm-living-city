@@ -1,0 +1,35 @@
+name: Living City production browser smoke
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/production-browser-smoke.yml'
+      - 'tools/tgg-browser/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: living-city-smoke-fixture-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  production-smoke:
+    # Playwright 1.56.1 provides Chromium and system dependencies for Ubuntu 24.04.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the pinned isolated fixture runner
+        run: npm install --prefix tools/tgg-browser --no-save --package-lock=false --no-audit --no-fund playwright@1.56.1
+      - name: Install Chromium for local fixtures
+        run: tools/tgg-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Test route identity and redacted receipts on loopback only
+        run: node --test tools/tgg-browser/production-smoke.test.mjs
