@@ -1,81 +1,116 @@
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
 
-const baseUrl = (process.env.TGG_LIVING_CITY_BASE_URL || "https://tgg-world-living-city-zymq5w.freebuff.site").replace(/\/$/, "");
-const routes = ["/", "/hub", "/world", "/play", "/builder", "/studio", "/forge", "/vault", "/garage", "/career", "/settings", "/arg", "/watch"];
-const failures = [];
-const results = [];
-const startedAt = new Date().toISOString();
-const browser = await chromium.launch({ headless: true });
-const origin = new URL(baseUrl).origin;
+// This is the previously tested public host. Never substitute an authenticated URL.
+const publicOrigin = 'https://tgg-world-living-city-zymq5w.freebuff.site';
+export const routes = Object.freeze({
+  '/': ['TGG Creative Universe', /CREATE\s*·\s*SCAN\s*·\s*ANIMATE\s*·\s*DIRECT/i],
+  '/hub': ['tgg-hub', /^(?:TGG |Living City )?Hub$/i, true],
+  '/world': ['TGG World', /A TGG CREATIVE UNIVERSE PRODUCTION/i],
+  '/play': ['TGG World — Full Screen', /A TGG CREATIVE UNIVERSE PRODUCTION/i],
+  '/builder': ['TGG Auto Builder — 3D / 4D creation engine', /Idea in\.\s*Working project out\./i],
+  '/studio': ['tgg-studio', /^(?:TGG |Living City )?Studio$/i, true],
+  '/forge': ['TGG 3D Forge · Creative Universe', /3D Forge/i],
+  '/vault': ['tgg-vault', /^(?:TGG |The )?Vault$/i, true],
+  '/garage': ['tgg-garage', /^(?:TGG |Living City )?Garage$/i, true],
+  '/career': ['tgg-career', /^(?:TGG |Living City )?Career$/i, true],
+  '/settings': ['tgg-settings', /^(?:TGG |Living City )?Settings$/i, true],
+  '/arg': ['tgg-arg', /^(?:TGG |Living City )?ARG$/i, true],
+  '/watch': ['tgg-watch', /^(?:TGG |Living City )?Watch$/i, true],
+});
+const resourceTypes = new Set(['document','stylesheet','script','image','media','font','xhr','fetch']);
+const loginHeading = /^(?:(?:please )?(?:sign|log) in(?: to continue)?|authentication required)$/i;
+const cleanPath = path => path.replace(/\/+$/, '') || '/';
 
-async function checkRoute(route, viewport) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: viewport.width < 700 ? 2 : 1, isMobile: viewport.width < 700, hasTouch: viewport.width < 700 });
+export function validateTarget(raw, allowPublic = false) {
+  let url;
+  try { url = new URL(raw); } catch { throw Error('Invalid smoke target.'); }
+  if (url.username || url.password || url.search || url.hash || url.pathname !== '/') throw Error('Invalid smoke target.');
+  if (url.protocol === 'http:' && url.hostname === '127.0.0.1' && url.port) return url.origin;
+  if (allowPublic && url.origin === publicOrigin) return publicOrigin;
+  throw Error('Smoke target is not approved. Use an isolated loopback fixture or explicitly approved public target.');
+}
+
+async function inspectRoute(browser, origin, route, viewport, settleMs = 450) {
+  const compact = viewport.width < 700;
+  const context = await browser.newContext({ viewport, deviceScaleFactor: compact ? 2 : 1, isMobile: compact, hasTouch: compact });
   const page = await context.newPage();
-  const pageErrors = [];
-  const failedRequests = [];
-  page.on("pageerror", error => pageErrors.push(error.message));
-  page.on("requestfailed", request => {
-    if (new URL(request.url()).origin === origin) failedRequests.push({ url: request.url(), error: request.failure()?.errorText || "request failed" });
+  const counts = { pageErrors: 0, failedResources: 0 };
+  // Never record errors, raw URLs, redirects, query strings, headers, title, or DOM text.
+  page.on('pageerror', () => { counts.pageErrors++; });
+  const sameOriginResource = request => {
+    try { return resourceTypes.has(request.resourceType()) && new URL(request.url()).origin === origin; }
+    catch { return false; }
+  };
+  page.on('requestfailed', request => { if (sameOriginResource(request)) counts.failedResources++; });
+  page.on('response', response => { if (response.status() >= 400 && sameOriginResource(response.request())) counts.failedResources++; });
+  // Chromium Fetch interception covers redirect hops, not just the initial route.
+  let foreignDocument = false;
+  const network = await context.newCDPSession(page);
+  await network.send('Fetch.enable', { patterns: [{ resourceType:'Document', requestStage:'Request' }] });
+  network.on('Fetch.requestPaused', ({ requestId, request }) => {
+    let sameOrigin = false;
+    try { sameOrigin = new URL(request.url).origin === origin; } catch {}
+    if (!sameOrigin) foreignDocument = true;
+    const method = sameOrigin ? 'Fetch.continueRequest' : 'Fetch.failRequest';
+    const payload = sameOrigin ? { requestId } : { requestId, errorReason:'BlockedByClient' };
+    network.send(method, payload).catch(() => {});
   });
   const started = Date.now();
   let status = null;
-  let title = "";
-  let bodyText = "";
-  let navigationError = null;
+  const issues = new Set();
   try {
-    const response = await page.goto(baseUrl + route, { waitUntil: "domcontentloaded", timeout: 45000 });
+    const response = await page.goto(origin + route, { waitUntil: 'domcontentloaded', timeout: 15000 });
     status = response?.status() ?? null;
-    await page.waitForTimeout(900);
-    title = await page.title();
-    bodyText = (await page.locator("body").innerText().catch(() => "")).trim().slice(0, 500);
-  } catch (error) {
-    navigationError = error.message;
+    await page.waitForTimeout(settleMs);
+    const landed = new URL(page.url());
+    if (landed.origin !== origin || cleanPath(landed.pathname) !== route || landed.search || landed.hash) issues.add('unexpected-destination');
+    if (status === null || status < 200 || status >= 300) issues.add('bad-document-status');
+    if (await page.getByRole('heading', { name: loginHeading }).first().isVisible() ||
+        await page.locator('input[type=password]').first().isVisible()) issues.add('authentication-screen');
+    const [identity, marker, requiresMarker] = routes[route];
+    if (requiresMarker) {
+      const declared = await page.locator('meta[name="tgg-route"]').first().getAttribute('content', { timeout: 400 }).catch(() => null);
+      const heading = await page.getByRole('heading', { name: marker }).first().isVisible();
+      if (declared !== identity || !heading) issues.add('unverified-route-identity');
+    } else {
+      const title = await page.title();
+      const body = await page.locator('body').innerText({ timeout: 500 });
+      if (title !== identity || !marker.test(body)) issues.add('unverified-route-identity');
+    }
+  } catch { issues.add('navigation-failed'); }
+  finally { await context.close(); }
+  if (foreignDocument) issues.add('unexpected-destination');
+  if (counts.pageErrors) issues.add('page-error');
+  if (counts.failedResources) issues.add('resource-error');
+  return { route, viewport: viewport.width + 'x' + viewport.height, status, ok: issues.size === 0, issues: [...issues], ...counts, durationMs: Date.now() - started };
+}
+
+export async function runSmoke({ target, allowPublic = false } = {}) {
+  const origin = validateTarget(target, allowPublic);
+  const browser = await chromium.launch({ headless: true });
+  const results = [];
+  try {
+    for (const route of Object.keys(routes)) await inspectRoute(browser,origin,route,{width:1440,height:900}).then(row=>results.push(row));
+    results.push(await inspectRoute(browser,origin,'/play',{width:390,height:844}));
+  } finally { await browser.close(); }
+  const passed = results.filter(result=>result.ok).length;
+  return { suite:'TGG Living City route identity smoke', target: origin === publicOrigin ? 'approved-public-legacy' : 'loopback-fixture',
+    checks:results.length, passed, failed:results.length-passed, results };
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    const report = await runSmoke({ target:process.env.TGG_LIVING_CITY_BASE_URL, allowPublic:process.env.TGG_LIVING_CITY_ALLOW_PUBLIC === '1' });
+    const output = fileURLToPath(new URL('../../artifacts/living-city-smoke.json',import.meta.url));
+    await mkdir(dirname(output),{recursive:true});
+    await writeFile(output,JSON.stringify(report,null,2)+'\n');
+    console.log(JSON.stringify({checks:report.checks, passed:report.passed, failed:report.failed}));
+    if (report.failed) process.exitCode = 1;
+  } catch {
+    console.error('Living City smoke did not complete. Check the approved origin and local browser setup.');
+    process.exitCode = 1;
   }
-  const result = {
-    route,
-    viewport: viewport.width + "x" + viewport.height,
-    status,
-    title,
-    bodyText,
-    pageErrors,
-    failedRequests,
-    navigationError,
-    durationMs: Date.now() - started
-  };
-  result.ok = !navigationError && status !== null && status >= 200 && status < 400 && Boolean(bodyText) && pageErrors.length === 0 && failedRequests.length === 0;
-  results.push(result);
-  if (navigationError) failures.push(route + " navigation: " + navigationError);
-  if (status === null || status < 200 || status >= 400) failures.push(route + " HTTP status: " + status);
-  if (!bodyText) failures.push(route + " rendered an empty body");
-  for (const error of pageErrors) failures.push(route + " page error: " + error);
-  for (const request of failedRequests) failures.push(route + " same-origin request failed: " + request.url + " (" + request.error + ")");
-  await context.close();
 }
-
-try {
-  for (const route of routes) await checkRoute(route, { width: 1440, height: 900 });
-  await checkRoute("/play", { width: 390, height: 844 });
-} finally {
-  await browser.close();
-}
-
-const report = {
-  suite: "TGG Living City production browser smoke",
-  baseUrl,
-  startedAt,
-  completedAt: new Date().toISOString(),
-  routeCount: routes.length,
-  checks: results.length,
-  passed: results.filter(result => result.ok).length,
-  failed: failures.length,
-  failures,
-  results
-};
-const output = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../artifacts/living-city-smoke.json");
-fs.mkdirSync(path.dirname(output), { recursive: true });
-fs.writeFileSync(output, JSON.stringify(report, null, 2) + "\n");
-console.log(JSON.stringify({ suite: report.suite, baseUrl, checks: report.checks, failed: report.failed, failures }, null, 2));
-if (failures.length) process.exitCode = 1;

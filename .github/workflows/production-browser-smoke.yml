@@ -3,15 +3,16 @@ name: Living City production browser smoke
 on:
   pull_request:
     branches: [main]
+    paths:
+      - '.github/workflows/production-browser-smoke.yml'
+      - 'tools/tgg-browser/**'
   workflow_dispatch:
-  schedule:
-    - cron: "17 */6 * * *"
 
 permissions:
   contents: read
 
 concurrency:
-  group: living-city-production-smoke
+  group: living-city-smoke-fixture-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -19,25 +20,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install isolated Playwright runner
-        run: npm install --prefix tools/tgg-browser --no-save playwright
-      - name: Install Chromium
+      - name: Install the pinned isolated fixture runner
+        run: npm install --prefix tools/tgg-browser --no-save --package-lock=false --no-audit --no-fund playwright@1.56.1
+      - name: Install Chromium for local fixtures
         run: tools/tgg-browser/node_modules/.bin/playwright install --with-deps chromium
-      - name: Verify live production routes
-        env:
-          TGG_LIVING_CITY_BASE_URL: https://tgg-world-living-city-zymq5w.freebuff.site
-        run: node tools/tgg-browser/production-smoke.mjs
-      - name: Upload browser evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: living-city-production-smoke-${{ github.run_id }}
-          path: artifacts/living-city-smoke.json
-          if-no-files-found: warn
-          retention-days: 30
+      - name: Test route identity and redacted receipts on loopback only
+        run: node --test tools/tgg-browser/production-smoke.test.mjs
